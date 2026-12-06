@@ -1,0 +1,44 @@
+name: Publish KAY portfolio
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+      - name: Download and verify the approved website
+        run: |
+          curl --fail --location --silent --show-error --retry 3 --max-time 180 \
+            https://github.com/hjahadjkshdkwjqdho/kay-works/releases/download/v2026.12.07/pages-site.zip \
+            --output pages-site.zip
+          printf '%s  %s\n' 276e78553fb5ed66a5b33d39a169615f431d1ec7aba7bcd7f8ee4c80a06561be pages-site.zip | sha256sum --check
+          unzip -q pages-site.zip -d site
+          test -s site/index.html
+      - name: Package the static site
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: site
+
+  publish:
+    needs: prepare
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Publish to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
