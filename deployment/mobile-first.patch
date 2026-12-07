@@ -1,0 +1,265 @@
+--- a/index.html
++++ b/index.html
+@@ -11,37 +11,14 @@
+   <title>KAY — Selected Works</title>
+   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+   <link rel="stylesheet" href="style.css?v=20261116-home-1">
+-  <link rel="stylesheet" href="case.css">
+   <link rel="stylesheet" href="polish.css?v=20261113-4">
+-  <link rel="stylesheet" href="near-normal.css?v=20261203-2">
+-  <link rel="stylesheet" href="nul-cafe.css?v=20261115-8">
+-  <link rel="stylesheet" href="easytone.css?v=20261203-nav-1">
+-  <link rel="stylesheet" href="easytone-gallery.css?v=20261203-nav-1">
+-  <link rel="stylesheet" href="easytone-lightbox.css?v=20261203-nav-1">
+-  <link rel="stylesheet" href="easytone-detail.css?v=20261203-nav-1">
+-  <link rel="stylesheet" href="unfinished.css?v=20261206-editorial-2">
+   <link rel="preload" as="image" href="assets/near-normal.webp">
+   <link rel="preload" as="image" href="assets/chromo.webp">
+   <link rel="preload" as="image" href="assets/nul-cafe.webp">
+   <link rel="stylesheet" href="home-spiral.css?v=artwork-protection-1">
+   <link rel="stylesheet" href="home-about.css?v=2">
+-  <script src="home-spiral.js?v=progressive-home-1" defer></script>
+-  <script src="app.js?v=progressive-home-1" defer></script>
+-  <script src="case.js?v=20261113-4" defer></script>
+-  <script src="near-normal.js?v=20261203-2" defer></script>
+-  <script src="nul-cafe.js?v=20261115-10" defer></script>
+-  <script src="easytone-bottle.js?v=20261115-2" defer></script>
+-  <script src="easytone-data.js?v=20261115-products-1" defer></script>
+-  <script src="easytone-gallery.js?v=20261203-nav-1" defer></script>
+-  <script src="easytone-lightbox.js?v=20261203-nav-1" defer></script>
+-  <script src="easytone-detail.js?v=20261203-nav-1" defer></script>
+-  <script src="easytone.js?v=20261203-nav-1" defer></script>
+-  <script src="unfinished-data.js?v=20261206-editorial-2" defer></script>
+-  <script src="unfinished.js?v=20261206-editorial-2" defer></script>
+-  <link rel="stylesheet" href="form-else.css?v=1">
+-  <script src="form-else.js?v=1" defer></script>
+-  <link rel="stylesheet" href="poster-archive.css?v=20261202-depth-1">
+-  <script src="poster-archive.js?v=20261202-depth-1" defer></script>
++  <script src="home-spiral.js?v=mobile-first-1" defer></script>
++  <script src="app.js?v=mobile-first-1" defer></script>
+ </head>
+ <body>
+   <div class="atmosphere" aria-hidden="true"><div class="light light--one"></div><div class="light light--two"></div><div class="horizon"></div><div class="grain"></div><div class="vignette"></div></div>
+--- a/app.js
++++ b/app.js
+@@ -15,6 +15,53 @@
+   {name:'POSTER',category:'POSTER DESIGN / MOTION',file:'poster.webp',still:'poster-still.webp',case:'poster',alt:'POSTER：蓝色与黄绿色的动态文字和线条'},
+   {name:'FORM ELSE',category:'BRAND IDENTITY',file:'form-else/board-02.webp',case:'form-else',alt:'FORM ELSE：蓝色背景中的佩戴者与完整品牌字标，第02画板'}
+ ];
++
++const caseBundles={
++ chroma:{hash:'chroma-manifesto',open:'openChromaCase',styles:['case.css'],scripts:['case.js?v=20261113-4']},
++ 'near-normal':{open:'openNearNormalCase',styles:['near-normal.css?v=20261203-2'],scripts:['near-normal.js?v=20261203-2']},
++ 'nul-cafe':{open:'openNulCafeCase',styles:['nul-cafe.css?v=20261115-8'],scripts:['nul-cafe.js?v=20261115-10']},
++ easytone:{
++  open:'openEasytoneCase',
++  styles:['easytone.css','easytone-gallery.css','easytone-lightbox.css','easytone-detail.css'].map(file=>file+'?v=20261203-nav-1'),
++  scripts:['easytone-bottle.js?v=20261115-2','easytone-data.js?v=20261115-products-1',
++   ...['easytone-gallery.js','easytone-lightbox.js','easytone-detail.js','easytone.js'].map(file=>file+'?v=20261203-nav-1')]
++ },
++ unfinished:{open:'openUnfinishedCase',styles:['unfinished.css?v=20261206-editorial-2'],scripts:['unfinished-data.js?v=20261206-editorial-2','unfinished.js?v=20261206-editorial-2']},
++ 'form-else':{open:'openFormElseCase',styles:['form-else.css?v=1'],scripts:['form-else.js?v=1']},
++ poster:{open:'openPosterCase',styles:['poster-archive.css?v=20261202-depth-1'],scripts:['poster-archive.js?v=20261202-depth-1']}
++};
++const caseAssets=new Map();
++const caseLoads=new Map();
++function loadCaseAsset(file,styleAnchor){
++ if(caseAssets.has(file))return caseAssets.get(file);
++ const asset=document.createElement(styleAnchor?'link':'script');
++ const loading=new Promise((resolve,reject)=>{
++  asset.onload=resolve;
++  asset.onerror=()=>reject(new Error('Could not load '+file));
++  if(styleAnchor){asset.rel='stylesheet';asset.href=file;styleAnchor.before(asset);}
++  else{asset.async=false;asset.src=file;document.head.append(asset);}
++ }).catch(error=>{asset.remove();caseAssets.delete(file);throw error;});
++ caseAssets.set(file,loading);
++ return loading;
++}
++function loadCase(key){
++ if(caseLoads.has(key))return caseLoads.get(key);
++ const bundle=caseBundles[key];
++ const anchor=document.querySelector(key==='chroma'?'link[href^="polish.css"]':'link[href^="home-spiral.css"]');
++ const loading=Promise.all(bundle.styles.map(file=>loadCaseAsset(file,anchor)))
++  .then(()=>Promise.all(bundle.scripts.map(file=>loadCaseAsset(file))))
++  .then(()=>{
++   if(typeof window[bundle.open]!=='function')throw new Error('Project unavailable: '+key);
++   return window[bundle.open];
++  }).catch(error=>{caseLoads.delete(key);throw error;});
++ caseLoads.set(key,loading);
++ return loading;
++}
++function preloadLinkedCase(){
++ const slug=location.hash.slice(1).split('/')[0];
++ const key=Object.keys(caseBundles).find(name=>(caseBundles[name].hash||name)===slug);
++ if(key)loadCase(key).catch(error=>console.warn(error));
++}
+ 
+ const scene=document.querySelector('#scene'),gallery=document.querySelector('.gallery');
+ const reduceQuery=matchMedia('(prefers-reduced-motion: reduce)');
+@@ -79,7 +126,10 @@
+ document.querySelectorAll('[data-home-mode]').forEach(b=>b.addEventListener('click',()=>{viewReset=null;setMode(b.dataset.homeMode)}));
+ function modalOpen(){return !!document.querySelector('dialog[open]')}
+ // Use the same projection as the image mesh for the interactive silhouette.
+-function coverOutline(p){
++const coverPerimeters=new Map();
++function coverPerimeter(p){
++ const key=p.w+':'+p.h;
++ if(coverPerimeters.has(key))return coverPerimeters.get(key);
+  const points=[],r=Math.min(13,Math.max(5,p.h*.047));
+  for(const [cx,cy,start] of [[p.w/2-r,p.h/2-r,0],[-p.w/2+r,p.h/2-r,Math.PI/2],[-p.w/2+r,-p.h/2+r,Math.PI],[p.w/2-r,-p.h/2+r,Math.PI*1.5]]){
+   for(let j=0;j<=8;j++){
+@@ -88,16 +138,27 @@
+   }
+  }
+  const perimeter=[];
+- points.forEach((point,i)=>{const next=points[(i+1)%points.length];const steps=i%9===8?24:1;for(let j=0;j<steps;j++)perimeter.push([point[0]+(next[0]-point[0])*j/steps,point[1]+(next[1]-point[1])*j/steps])});
+- return perimeter.map(([lx,ly])=>{
+-  const u=lx/p.w,v=ly/p.h;
+-  const curve=p.bend*p.w*Math.cos(Math.PI*u);
+-  const x=lx*Math.cos(p.yaw)+curve*Math.sin(p.yaw)-ly*Math.sin(p.pitch)*.44;
+-  const z=-lx*Math.sin(p.yaw)+curve*Math.cos(p.yaw);
+-  const y=ly*Math.cos(p.pitch)-z*Math.sin(p.pitch);
+-  const depth=ly*Math.sin(p.pitch)+z*Math.cos(p.pitch)+p.depth;
++ points.forEach((point,i)=>{
++  const next=points[(i+1)%points.length],steps=i%9===8?24:1;
++  for(let j=0;j<steps;j++){
++   const x=point[0]+(next[0]-point[0])*j/steps;
++   const y=point[1]+(next[1]-point[1])*j/steps;
++   perimeter.push([x,y,Math.cos(Math.PI*(x/p.w))]);
++  }
++ });
++ coverPerimeters.set(key,perimeter);
++ return perimeter;
++}
++function coverOutline(p){
++ const cy=Math.cos(p.yaw),sy=Math.sin(p.yaw),cp=Math.cos(p.pitch),sp=Math.sin(p.pitch),cr=Math.cos(p.roll),sr=Math.sin(p.roll);
++ return coverPerimeter(p).map(([lx,ly,curveFactor])=>{
++  const curve=p.bend*p.w*curveFactor;
++  const x=lx*cy+curve*sy-ly*sp*.44;
++  const z=-lx*sy+curve*cy;
++  const y=ly*cp-z*sp;
++  const depth=ly*sp+z*cp+p.depth;
+   const scale=p.focal/(p.focal-depth);
+-  return [p.cx+(p.offsetX+x*Math.cos(p.roll)-y*Math.sin(p.roll)+p.warp*(p.offsetY+ly)*(p.offsetY+ly))*scale,p.cy+(p.offsetY+x*Math.sin(p.roll)+y*Math.cos(p.roll))*scale];
++  return [p.cx+(p.offsetX+x*cr-y*sr+p.warp*(p.offsetY+ly)*(p.offsetY+ly))*scale,p.cy+(p.offsetY+x*sr+y*cr)*scale];
+  });
+ }
+ function updateCoverHitArea(p,w,h){
+@@ -139,20 +200,23 @@
+   const x=cx+offsetX*scale,y=cy+offsetY*scale;
+   const outside=y < -height || y > h+height;
+   const opacity=Math.max(0,Math.min(1,(slots.length/2-.25-Math.abs(distance))*2));
+-  button.style.width=width+'px';
+-  button.style.height=height+'px';
+-  button.style.transform=`translate(-50%,-50%) translate3d(${x-w/2}px,${y-h/2}px,0) perspective(${focal}px) scale(${scale}) rotateZ(${roll}rad) rotateX(${pitch}rad) rotateY(${yaw}rad)`;
++  const visible=!outside&&opacity>=.01;
++  button.style.visibility=visible?'visible':'hidden';
++  button.tabIndex=visible&&front>=.26?0:-1;
++  if(visible&&!renderer?.ready){
++   button.style.width=width+'px';
++   button.style.height=height+'px';
++   button.style.transform=`translate(-50%,-50%) translate3d(${x-w/2}px,${y-h/2}px,0) perspective(${focal}px) scale(${scale}) rotateZ(${roll}rad) rotateX(${pitch}rad) rotateY(${yaw}rad)`;
++   image.style.transform=facing<0?'scaleX(-1)':'none';
++   button.style.setProperty('--cover-blur',defocus.toFixed(2)+'px');
++   button.style.setProperty('--cover-brightness',String(shade));
++  }
+   button.style.zIndex=String(Math.round(1000+depth));
+   button.style.opacity=opacity;
+-  button.style.visibility=outside||opacity<.01?'hidden':'visible';
+-  button.querySelector('img').style.transform=Math.cos(yaw)<0?'scaleX(-1)':'none';
+-  button.tabIndex=outside||opacity<.01||front<.26?-1:0;
+-  button.style.setProperty('--cover-blur',defocus.toFixed(2)+'px');
+-  button.style.setProperty('--cover-brightness',String(shade));
+   return {button,distance,i:slot%projects.length,cx,cy,offsetX,offsetY,depth,focal,yaw,pitch,roll,bend,defocus,
+     w:width,h:height,opacity,outside,brightness:shade,warp};
+  });
+- planes.forEach(p=>updateCoverHitArea(p,w,h));
++ for(const plane of planes)if(!plane.outside&&plane.opacity>=.01)updateCoverHitArea(plane,w,h);
+  renderer?.draw(planes,w,h,time);
+  const i=mod(Math.round(position),projects.length);
+  if(active!==i){
+@@ -205,18 +269,38 @@
+ async function selectProject(i,source=cards[i]){
+  if(opening||!ready)return;viewReset=null;opening=true;wheelImpulse=wheelSpeed=0;target=position;dirty=true;
+  hoverLabel.classList.remove('visible');lastInput=performance.now();source.focus({preventScroll:true});
+- document.body.classList.add('home-opening');
+- if(!reduceQuery.matches)await new Promise(resolve=>setTimeout(resolve,160));
+- openViewer(i,renderer?.ready?null:source);document.body.classList.remove('home-opening');opening=false;
++ try{
++  const openCase=await loadCase(projects[i].case);
++  if(mode!=='explore'||modalOpen())return;
++  document.body.classList.add('home-opening');
++  if(!reduceQuery.matches)await new Promise(resolve=>setTimeout(resolve,160));
++  if(mode==='explore'&&!modalOpen())openCase(renderer?.ready?null:source);
++ }catch(error){reportCaseFailure(error);}
++ finally{document.body.classList.remove('home-opening');opening=false;}
+ }
+ info.addEventListener('click',()=>selectProject(active));
+ const indexDialog=document.querySelector('#index-dialog'),viewer=document.querySelector('#viewer'),indexGrid=document.querySelector('#index-grid');
+ projects.forEach((p,i)=>{const b=document.createElement('button');b.className='index-work';const img=document.createElement('img');img.src=src(p);img.alt=p.alt;img.loading='lazy';img.decoding='async';const caption=document.createElement('span');caption.className='index-work__caption';const title=document.createElement('span');title.textContent=p.name;const num=document.createElement('span');num.textContent=pad(i+1);caption.append(title,num);b.append(img,caption);b.addEventListener('click',()=>{indexDialog.close();openViewer(i)});indexGrid.append(b);});
+ document.querySelector('#all-works').addEventListener('click',()=>indexDialog.showModal());
+ function updateViewer(){const p=projects[viewerIndex];document.querySelector('#viewer-title').textContent=p.name;document.querySelector('#viewer-category').textContent=p.category;const img=document.querySelector('#viewer-image');img.src=src(p);img.alt=p.alt;document.querySelector('#viewer-number').textContent=pad(viewerIndex+1)+' / 06';}
+-function caseOpener(i){return projects[i].case==='chroma'?window.openChromaCase:projects[i].case==='near-normal'?window.openNearNormalCase:projects[i].case==='nul-cafe'?window.openNulCafeCase:projects[i].case==='easytone'?window.openEasytoneCase:projects[i].case==='unfinished'?window.openUnfinishedCase:projects[i].case==='form-else'?window.openFormElseCase:projects[i].case==='poster'?window.openPosterCase:null;}
+-function openViewer(i,source=cards[i]){hoverLabel.classList.remove('visible');const openCase=caseOpener(i);if(openCase){target=position;openCase(source);return;}viewerIndex=i;updateViewer();viewer.showModal();}
+-function viewerGo(d){viewerIndex=(viewerIndex+d+projects.length)%projects.length;if(caseOpener(viewerIndex)){viewer.close();openViewer(viewerIndex);return;}updateViewer();}
++function reportCaseFailure(error){
++ console.warn(error);
++ window.alert('作品暂时未能加载，请再点一次重试。');
++}
++let viewerRequest=0;
++async function openViewer(i,source=cards[i]){
++ const request=++viewerRequest;
++ const hash=location.hash;
++ const projectMode=mode;
++ hoverLabel.classList.remove('visible');
++ try{
++  const openCase=await loadCase(projects[i].case);
++  if(request!==viewerRequest||hash!==location.hash||mode!==projectMode||modalOpen())return;
++  target=position;
++  openCase(source);
++ }catch(error){if(request===viewerRequest&&hash===location.hash)reportCaseFailure(error);}
++}
++function viewerGo(d){viewerIndex=(viewerIndex+d+projects.length)%projects.length;viewer.close();openViewer(viewerIndex);}
+ document.querySelector('#viewer-prev').addEventListener('click',()=>viewerGo(-1));document.querySelector('#viewer-next').addEventListener('click',()=>viewerGo(1));viewer.addEventListener('keydown',e=>{if(e.key==='ArrowRight'){e.preventDefault();viewerGo(1)}if(e.key==='ArrowLeft'){e.preventDefault();viewerGo(-1)}});
+ document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>document.getElementById(b.dataset.close).close()));
+ document.querySelectorAll('dialog:not(#home-about)').forEach(d=>{d.addEventListener('click',e=>{if(e.target===d){const r=d.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close();}});d.addEventListener('close',()=>{hoverIndex=-1;lastInput=performance.now();dirty=true;})});
+@@ -330,7 +414,9 @@
+  if(backdropPress&&isAboutBackdrop(e))closeAbout();
+  backdropPress=false;
+ });
+-window.addEventListener('resize',()=>{dirty=true;render(performance.now())});
++window.addEventListener('resize',()=>{coverPerimeters.clear();dirty=true;render(performance.now())});
++window.addEventListener('popstate',preloadLinkedCase);
++window.addEventListener('hashchange',preloadLinkedCase);
+ document.addEventListener('visibilitychange',()=>{lastTime=performance.now();dirty=true});
+ new MutationObserver(()=>{if(!modalOpen()){dirty=true;lastTime=lastInput=performance.now()}}).observe(document.body,{subtree:true,attributes:true,attributeFilter:['open']});
+ reduceQuery.addEventListener('change',()=>{
+@@ -374,3 +460,4 @@
+  useAccessibleGallery();
+  console.warn('Using accessible image gallery fallback',error);
+ }
++preloadLinkedCase();
+--- a/home-spiral.js
++++ b/home-spiral.js
+@@ -3,6 +3,8 @@
+  constructor(canvas,images,onFailure,onImageReady){
+   this.canvas=canvas;this.images=images;this.posterIndex=images.findIndex(img=>/\/poster(?:-still)?\.webp$/.test(new URL(img.src).pathname));this.ready=false;
+   this.posterPreference=matchMedia('(prefers-reduced-motion: reduce)');
++  this.mobileViewport=matchMedia('(max-width: 700px)');
++  this.posterStartTime=performance.now()+3500;
+   const gl=canvas.getContext('webgl',{alpha:true,antialias:true,premultipliedAlpha:false});if(!gl)throw Error('WebGL unavailable');this.gl=gl;
+   canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();this.ready=false;this.pausePoster();onFailure()});
+   const shader=(kind,source)=>{const s=gl.createShader(kind);gl.shaderSource(s,source);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));return s};
+@@ -94,8 +96,11 @@
+   this.posterVisible=visible;
+   if(!visible||this.posterPreference.matches){this.pausePoster();return}
+   if(!this.posterVideo){
++   const now=performance.now();
++   if(this.mobileViewport.matches&&(now<this.posterStartTime||
++    (!this.imageReady.every(Boolean)&&now<this.posterStartTime+4500)))return;
+    const video=document.createElement('video');
+-   video.muted=true;video.loop=true;video.playsInline=true;
++   video.muted=true;video.loop=true;video.playsInline=true;video.preload='none';
+    video.src=new URL('poster-cover-motion.mp4',this.images[this.posterIndex].src).href;
+    this.posterVideo=video;
+    if(typeof video.requestVideoFrameCallback==='function'){
