@@ -19,9 +19,9 @@ jobs:
       - name: Download and verify the approved website
         run: |
           curl --fail --location --silent --show-error --retry 3 --max-time 180 \
-            https://github.com/hjahadjkshdkwjqdho/kay-works/releases/download/v2026.12.07/pages-site.zip \
+            https://github.com/hjahadjkshdkwjqdho/kay-works/releases/download/v2026.12.07.1/pages-site-mobile.zip \
             --output pages-site.zip
-          printf '%s  %s\n' 276e78553fb5ed66a5b33d39a169615f431d1ec7aba7bcd7f8ee4c80a06561be pages-site.zip | sha256sum --check
+          printf '%s  %s\n' 0d4aee6c3f596100dd988d6b7c6071e3c01063f799ae667c2bc89fa1c7359e16 pages-site.zip | sha256sum --check
           unzip -q pages-site.zip -d site
           test -s site/index.html
       - name: Package the static site
