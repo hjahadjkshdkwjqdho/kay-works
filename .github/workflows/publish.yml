@@ -23,6 +23,11 @@ jobs:
             --output pages-site.zip
           printf '%s  %s\n' 0d4aee6c3f596100dd988d6b7c6071e3c01063f799ae667c2bc89fa1c7359e16 pages-site.zip | sha256sum --check
           unzip -q pages-site.zip -d site
+          curl --fail --location --silent --show-error --retry 3 --max-time 60 \
+            https://raw.githubusercontent.com/hjahadjkshdkwjqdho/kay-works/117ecb486b83725b24d1b7d5a3348cad09b3963d/deployment/mobile-first.patch \
+            --output mobile-first.patch
+          printf '%s  %s\n' 2e4e01b5e0aa2a0f37fa943b06f092883e697f3f7afed493af66be92c226895a mobile-first.patch | sha256sum --check
+          patch --batch --fuzz=0 -d site -p1 -i "$PWD/mobile-first.patch"
           test -s site/index.html
       - name: Package the static site
         uses: actions/upload-pages-artifact@v4
