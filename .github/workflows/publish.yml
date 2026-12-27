@@ -16,19 +16,19 @@ jobs:
     steps:
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
-      - name: Download and verify the approved website
+      - name: Check out the approved project files
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Build the KAY portfolio with Qianlin
         run: |
-          curl --fail --location --silent --show-error --retry 3 --max-time 180 \
-            https://github.com/hjahadjkshdkwjqdho/kay-works/releases/download/v2026.12.07.1/pages-site-mobile.zip \
-            --output pages-site.zip
-          printf '%s  %s\n' 0d4aee6c3f596100dd988d6b7c6071e3c01063f799ae667c2bc89fa1c7359e16 pages-site.zip | sha256sum --check
-          unzip -q pages-site.zip -d site
-          curl --fail --location --silent --show-error --retry 3 --max-time 60 \
-            https://raw.githubusercontent.com/hjahadjkshdkwjqdho/kay-works/4572e1933af70b1274a67c9ba0e555ae884463da/deployment/explore-motion.patch \
-            --output site.patch
-          printf '%s  %s\n' 6c4624f3ad2080c971bd3dfae0e992ed0b840f424d17f5faf2bb5e0c791f94bc site.patch | sha256sum --check
-          patch --batch --fuzz=0 -d site -p1 -i "$PWD/site.patch"
+          bash deployment/preview-qianlin.sh site
           test -s site/index.html
+          test -s site/assets/qianlin/cover.webp
+          test -s site/assets/qianlin/stamp.bin
+          node --check site/app.js
+          node --check site/qianlin.js
+          node --check site/qianlin-metal.js
       - name: Package the static site
         uses: actions/upload-pages-artifact@v4
         with:
