@@ -31,6 +31,7 @@ patch --batch --fuzz=0 -d "$out" -p1 -i "$dir/case-interactions.patch"
 cp -R "$dir/case-interactions/." "$out/"
 patch --batch --fuzz=0 -d "$out" -p1 -i "$dir/smooth-home.patch"
 patch --batch --fuzz=0 -d "$out" -p1 -i "$dir/artwork-guard.patch"
+patch --batch --fuzz=0 -d "$out" -p1 -i "$dir/visits.patch"
 for product in lotion essence cream; do
   test -s "$out/assets/unfinished/$product.svg"
 done

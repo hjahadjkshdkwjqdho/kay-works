@@ -1,0 +1,47 @@
+--- a/app.js
++++ b/app.js
+@@ -347,7 +347,24 @@
+  }
+ }
+ let sceneFrame=0;
++// Use the existing view lifecycle only. Never send hashes, URLs or visitor IDs.
++const visitKeys=new Set(Object.entries(caseBundles).map(([name,bundle])=>bundle.hash||name));
++let lastVisit='';
++function notePage(){
++ if(document.hidden||location.origin!=='https://hjahadjkshdkwjqdho.github.io'||!location.pathname.startsWith('/kay-works/'))return;
++ const key=modalOpen()?location.hash.slice(1).split('/')[0]:'home';
++ if(key===lastVisit||(key!=='home'&&!visitKeys.has(key)))return;
++ lastVisit=key;
++ const send=()=>{
++  fetch('https://kay-portfolio-visits-f36c.sugaryrhino1024.chatgpt.site/visit',{
++   method:'POST',mode:'cors',credentials:'omit',referrerPolicy:'no-referrer',keepalive:true,body:key
++  }).catch(()=>{});
++ };
++ if(window.requestIdleCallback)requestIdleCallback(send,{timeout:1000});
++ else setTimeout(send,64);
++}
+ function syncHome(){
++ notePage();
+  syncPreviewVideo();
+  if(!ready)return;
+  if(modalOpen()||document.hidden||mode!=='explore'){
+--- a/index.html
++++ b/index.html
+@@ -4,7 +4,7 @@
+   <meta charset="UTF-8">
+   <meta name="robots" content="noindex, noimageindex">
+   <meta name="referrer" content="no-referrer">
+-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
++  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self'; font-src 'self'; connect-src 'self' https://kay-portfolio-visits-f36c.sugaryrhino1024.chatgpt.site; object-src 'none'; base-uri 'none'; form-action 'none'">
+   <meta name="viewport" content="width=device-width,initial-scale=1">
+   <meta name="theme-color" content="#0b0d10">
+   <meta name="description" content="KAY — Selected work in brand identity, visual design, posters and e-commerce.">
+@@ -15,7 +15,7 @@
+   <link rel="stylesheet" href="home-spiral.css?v=guard-1">
+   <link rel="stylesheet" href="home-about.css?v=2">
+   <script src="home-spiral.js?v=spiral-2" defer></script>
+-  <script src="app.js?v=guard-1" defer></script>
++  <script src="app.js?v=visits-1" defer></script>
+ </head>
+ <body>
+   <div class="atmosphere" aria-hidden="true"><div class="light light--one"></div><div class="light light--two"></div><div class="horizon"></div><div class="grain"></div><div class="vignette"></div></div>
