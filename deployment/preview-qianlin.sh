@@ -25,6 +25,13 @@ cp -R "$dir/qianlin/." "$out/"
 # separately, so no image processing tools are needed on GitHub Actions.
 patch --batch --fuzz=0 -d "$out" -p1 -i "$dir/performance.patch"
 cp -R "$dir/performance/." "$out/"
+
+# Apply the reviewed cases on top of the optimized home and case loader.
+patch --batch --fuzz=0 -d "$out" -p1 -i "$dir/case-interactions.patch"
+cp -R "$dir/case-interactions/." "$out/"
+for product in lotion essence cream; do
+  test -s "$out/assets/unfinished/$product.svg"
+done
 for file in "$out"/*.js; do node --check "$file"; done
 for file in "$out"/assets/poster-archive/[0-9][0-9].webp; do
   test -s "$out/assets/poster-archive/depth/$(basename "$file")"
