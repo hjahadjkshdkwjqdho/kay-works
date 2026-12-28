@@ -29,6 +29,7 @@ cp -R "$dir/performance/." "$out/"
 # Apply the reviewed cases on top of the optimized home and case loader.
 patch --batch --fuzz=0 -d "$out" -p1 -i "$dir/case-interactions.patch"
 cp -R "$dir/case-interactions/." "$out/"
+patch --batch --fuzz=0 -d "$out" -p1 -i "$dir/smooth-home.patch"
 for product in lotion essence cream; do
   test -s "$out/assets/unfinished/$product.svg"
 done
