@@ -20,3 +20,19 @@ for change in explore-motion qianlin; do
   patch --batch --fuzz=0 -d "$out" -p1 -i "$dir/$change.patch"
 done
 cp -R "$dir/qianlin/." "$out/"
+
+# Keep the versioned artwork and case layouts. Add optimized display assets
+# separately, so no image processing tools are needed on GitHub Actions.
+patch --batch --fuzz=0 -d "$out" -p1 -i "$dir/performance.patch"
+cp -R "$dir/performance/." "$out/"
+for file in "$out"/*.js; do node --check "$file"; done
+for file in "$out"/assets/poster-archive/[0-9][0-9].webp; do
+  test -s "$out/assets/poster-archive/depth/$(basename "$file")"
+done
+for key in qianlin chroma near-normal nul-cafe easytone unfinished form-else; do
+  test -s "$out/assets/home/$key.webp"
+done
+test -s "$out/assets/home/poster-cover-motion.mp4"
+for key in black-maca glp nmn egt white-tomato meshima creatine; do
+  test -s "$out/easytone-fronts/$key.webp"
+done
