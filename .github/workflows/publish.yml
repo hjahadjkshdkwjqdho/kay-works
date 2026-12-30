@@ -20,16 +20,12 @@ jobs:
         uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - name: Build the KAY portfolio with Qianlin
+      - name: Prepare the migration notice without any portfolio assets
         run: |
-          bash deployment/preview-qianlin.sh site
-          test -s site/index.html
-          test -s site/assets/qianlin/cover.webp
-          test -s site/assets/qianlin/stamp.bin
-          node --check site/app.js
-          node --check site/qianlin.js
-          node --check site/qianlin-metal.js
-      - name: Package the static site
+          mkdir site
+          cp retired/index.html site/index.html
+          cp retired/index.html site/404.html
+      - name: Package the migration notice
         uses: actions/upload-pages-artifact@v4
         with:
           path: site
